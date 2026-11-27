@@ -13,11 +13,10 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: 'npm'
+          node-version: '22'
 
       - name: Install NPM Dependencies
         run: npm install
@@ -32,8 +31,13 @@ jobs:
       - name: Apply 1024x1024 iOS AppIcon
         run: |
           if [ -f "baraka-appicon-1024.png" ]; then
-            cp baraka-appicon-1024.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
-            echo "Copied baraka-appicon-1024.png to AppIcon-512@2x.png"
+            APPICON_DIR="ios/App/App/Assets.xcassets/AppIcon.appiconset"
+            mkdir -p "$APPICON_DIR"
+            # Copy to default 1024 icon filename
+            cp baraka-appicon-1024.png "$APPICON_DIR/AppIcon-512@2x.png"
+            # Also safely overwrite any other PNGs in the AppIcon set if present
+            find "$APPICON_DIR" -name "*.png" -exec cp baraka-appicon-1024.png {} \;
+            echo "Successfully applied baraka-appicon-1024.png to $APPICON_DIR"
           fi
 
       - name: Install CocoaPods
