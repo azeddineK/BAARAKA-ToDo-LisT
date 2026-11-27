@@ -1,0 +1,15 @@
+{
+  "name": "baraka",
+  "version": "1.0.0",
+  "description": "BARAKA — ToDo LisT (Ouazzane, Morocco — GMT)",
+  "main": "www/index.html",
+  "scripts": {
+    "build": "echo \"Ready\""
+  },
+  "dependencies": {
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/ios": "^7.0.0",
+    "@capacitor/local-notifications": "^7.0.0"
+  }
+}

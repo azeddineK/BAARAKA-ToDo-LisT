@@ -1,0 +1,2233 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<title>BARAKA — ToDo LisT</title>
+<link rel="icon" type="image/png" href="baraka-icon.png">
+<link rel="apple-touch-icon" href="baraka-icon.png">
+<!--
+  BARAKA — ToDo LisT (Ouazzane, Morocco — GMT)
+  Apple HIG Native iOS UI/UX Edition
+  Organized around 6 Daily Prayer Blocks
+  Bilingual Arabic (RTL) & English (LTR)
+  Capacitor iOS-ready LocalNotifications Engine
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light dark;
+    /* Light Mode Palette: Primary #167D8D, Dark Navy #071B2B, Light Gray #EEEEEE, Soft Cyan #B9E4E8 */
+    --bg: #EEEEEE;
+    --surface: #FFFFFF;
+    --surface-alt: rgba(185, 228, 232, 0.28);
+    --border: rgba(7, 27, 43, 0.12);
+    --hairline: rgba(7, 27, 43, 0.08);
+    --header-bg: rgba(238, 238, 238, 0.82);
+    --text: #071B2B;
+    --dim: #546a79;
+    --accent: #167D8D;
+    --accent-soft: rgba(185, 228, 232, 0.45);
+    --accent-highlight: #B9E4E8;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --red: #dc2626;
+    --red-soft: #fee2e2;
+    --emerald: #0f766e;
+    --emerald-soft: #ccfbf1;
+    --radius-lg: 18px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+    --font-en: "Lexend", -apple-system, system-ui, sans-serif;
+    --font-ar: "Tajawal", "Lexend", -apple-system, system-ui, sans-serif;
+
+    /* Segmented pill switcher tokens */
+    --switcher-bg: #FFFFFF;
+    --switcher-border: rgba(185, 228, 232, 0.45);
+    --switcher-inactive-text: rgba(7, 27, 43, 0.65);
+    --switcher-slider-bg: #167D8D;
+    --switcher-slider-shadow: 0 2px 8px rgba(22, 125, 141, 0.35);
+
+    /* Bottom sheet tokens */
+    --sheet-handle: rgba(7, 27, 43, 0.25);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      /* Dark Mode Palette */
+      --bg: #071B2B;
+      --surface: #0D273B;
+      --surface-alt: #13334c;
+      --border: rgba(185, 228, 232, 0.16);
+      --hairline: rgba(185, 228, 232, 0.10);
+      --header-bg: rgba(7, 27, 43, 0.78);
+      --text: #EEEEEE;
+      --dim: #9bb0be;
+      --accent: #167D8D;
+      --accent-soft: rgba(22, 125, 141, 0.35);
+      --accent-highlight: #B9E4E8;
+      --amber: #f59e0b;
+      --amber-soft: #451a03;
+      --red: #f87171;
+      --red-soft: #450a0a;
+      --emerald: #2dd4bf;
+      --emerald-soft: #134e4a;
+
+      /* Segmented pill switcher tokens */
+      --switcher-bg: #0D273B;
+      --switcher-border: rgba(185, 228, 232, 0.22);
+      --switcher-inactive-text: rgba(185, 228, 232, 0.72);
+      --switcher-slider-bg: #167D8D;
+      --switcher-slider-shadow: 0 2px 8px rgba(22, 125, 141, 0.5);
+
+      /* Bottom sheet tokens */
+      --sheet-handle: rgba(238, 238, 238, 0.32);
+    }
+  }
+
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{
+    overscroll-behavior-y:none;
+    -webkit-text-size-adjust:100%;
+  }
+  html[lang="en"] body{ font-family: var(--font-en); }
+  html[lang="ar"] body{ font-family: var(--font-ar); }
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-weight:700; transition:background-color .2s, color .2s;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    user-select:none;
+  }
+  input,textarea,select{
+    user-select:text;
+  }
+
+  /* Tactile press feedback on touchables */
+  button, .task, .week button, .lang-segment, .p-add-btn, .routine-btn, .bell-btn, .reminders-checkbox{
+    transition:transform 120ms ease, opacity 120ms ease;
+  }
+  button:active, .task:active, .week button:active, .lang-segment:active, .p-add-btn:active, .routine-btn:active, .bell-btn:active{
+    transform:scale(0.97);
+  }
+
+  /* Centered mobile-native frame */
+  .wrap{
+    max-width:480px;margin:0 auto;
+    padding:0 14px calc(80px + env(safe-area-inset-bottom, 20px));
+  }
+
+  /* ---------- Full-Screen iOS Splash Intro ---------- */
+  #splashScreen{
+    position:fixed;inset:0;z-index:9999;background:#071B2B;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background-image:radial-gradient(circle at 50% 48%, rgba(22, 125, 141, 0.24) 0%, rgba(7, 27, 43, 0) 65%);
+    direction:ltr !important;user-select:none;
+    transition:opacity 450ms ease, transform 450ms ease;
+    animation:splashAmbientBreath 3200ms ease-in-out infinite alternate;
+  }
+  @keyframes splashAmbientBreath{
+    0%{ background-image:radial-gradient(circle at 50% 48%, rgba(22, 125, 141, 0.20) 0%, rgba(7, 27, 43, 0) 65%); }
+    100%{ background-image:radial-gradient(circle at 50% 48%, rgba(22, 125, 141, 0.32) 0%, rgba(7, 27, 43, 0) 68%); }
+  }
+  #splashScreen.splash-exit{
+    opacity:0;transform:scale(1.03);pointer-events:none;
+  }
+  .splash-container{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    direction:ltr !important;
+  }
+  .splash-logo{
+    width:96px;height:96px;object-fit:contain;border-radius:24px;
+    filter:drop-shadow(0 10px 24px rgba(0, 0, 0, 0.45));
+    opacity:0;transform:scale(0.84) translateY(8px);
+    animation:splashLogoIn 650ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @keyframes splashLogoIn{
+    from{opacity:0;transform:scale(0.84) translateY(8px)}
+    to{opacity:1;transform:scale(1) translateY(0)}
+  }
+  .splash-text-wrap{
+    overflow:hidden;margin-top:14px;text-align:center;direction:ltr !important;
+  }
+  #splashScreen .splash-title{
+    font-family:'Lexend', sans-serif !important;
+    font-size:28px;font-weight:700;letter-spacing:0.14em;color:#EEEEEE;
+    line-height:1.1;margin:0;
+    opacity:0;transform:translateY(-110%);
+    animation:splashDrop 700ms cubic-bezier(0.22, 1, 0.36, 1) 500ms forwards;
+  }
+  #splashScreen .splash-subtitle{
+    font-family:'Lexend', sans-serif !important;
+    font-size:13px;font-weight:400;letter-spacing:0.22em;color:#B9E4E8;
+    line-height:1;margin:6px 0 0;
+    opacity:0;transform:translateY(-90%);
+    animation:splashDrop 700ms cubic-bezier(0.22, 1, 0.36, 1) 750ms forwards;
+  }
+  @keyframes splashDrop{
+    from{opacity:0;transform:translateY(-100%)}
+    to{opacity:1;transform:translateY(0)}
+  }
+  @media (prefers-reduced-motion: reduce){
+    #splashScreen{animation:none;transition:opacity 200ms ease}
+    .splash-logo{animation:none;opacity:1;transform:none}
+    #splashScreen .splash-title{animation:none;opacity:1;transform:none}
+    #splashScreen .splash-subtitle{animation:none;opacity:1;transform:none}
+    #splashScreen.splash-exit{transform:none}
+  }
+
+  /* ---------- Frosted Glass Sticky iOS Header ---------- */
+  .sticky-header{
+    position:sticky;top:0;z-index:200;
+    background:var(--header-bg);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    border-bottom:0.5px solid var(--border);
+    margin:0 -14px 12px;padding:calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
+  }
+  .brand-header{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:10px;max-width:480px;margin:0 auto;
+  }
+  .brand-left{display:flex;align-items:center;gap:10px}
+  .brand-icon{
+    width:38px;height:38px;object-fit:contain;border-radius:10px;
+    filter:drop-shadow(0 2px 8px rgba(7, 27, 43, 0.25));
+    flex:none;
+  }
+  .brand-text h1{
+    font-size:22px;margin:0;line-height:1.1;letter-spacing:0.8px;color:var(--text);
+  }
+  .brand-text .subtitle{
+    font-size:12px;letter-spacing:0.4px;color:var(--accent-highlight);
+    font-weight:600;margin-top:2px;
+  }
+  @media (prefers-color-scheme: light){
+    .brand-text .subtitle{color:var(--accent)}
+  }
+  .header-controls{
+    display:flex;align-items:center;gap:8px;flex:none;
+  }
+
+  /* ---------- Header Bell Button ---------- */
+  .bell-btn{
+    position:relative;width:34px;height:34px;border-radius:50%;
+    border:0.5px solid var(--switcher-border);background:var(--switcher-bg);
+    display:flex;align-items:center;justify-content:center;color:var(--text);
+    padding:0;cursor:pointer;
+  }
+  .bell-btn svg{width:16px;height:16px;stroke:currentColor;fill:none}
+  .bell-dot{
+    position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;
+    background:#167D8D;box-shadow:0 0 0 1.5px var(--surface);
+  }
+  @media (prefers-color-scheme: dark){
+    .bell-dot{background:#B9E4E8}
+  }
+
+  /* ---------- Segmented Language Switcher (iOS style) ---------- */
+  .lang-segmented{
+    display:inline-flex;align-items:center;background:var(--switcher-bg);
+    border:0.5px solid var(--switcher-border);border-radius:999px;
+    padding:3px;height:34px;box-shadow:0 1px 3px rgba(0,0,0,0.06);
+    flex:none;user-select:none;direction:ltr !important;
+  }
+  .lang-globe-icon{
+    width:14px;height:14px;stroke:currentColor;fill:none;flex:none;
+    margin:0 6px;color:var(--switcher-inactive-text);
+    transition:transform 380ms cubic-bezier(0.22, 1, 0.36, 1), color 220ms ease;
+  }
+  .lang-segmented.is-ar .lang-globe-icon{
+    transform:rotate(180deg);
+  }
+  .lang-track{
+    position:relative;display:inline-flex;align-items:center;
+    width:96px;height:28px;direction:ltr !important;
+  }
+  .lang-slider{
+    position:absolute;top:0;bottom:0;left:0;
+    width:48px;border-radius:999px;
+    background:var(--switcher-slider-bg);
+    box-shadow:var(--switcher-slider-shadow);
+    transition:transform 320ms cubic-bezier(0.34, 1.4, 0.64, 1);
+    pointer-events:none;z-index:0;
+  }
+  .lang-track.pos-en .lang-slider{
+    transform:translateX(0);
+  }
+  .lang-track.pos-ar .lang-slider{
+    transform:translateX(48px);
+  }
+  .lang-segment{
+    position:relative;z-index:1;width:48px;height:28px;
+    border:none;background:transparent;padding:0;
+    display:inline-flex;align-items:center;justify-content:center;
+    line-height:1;cursor:pointer;
+    color:var(--switcher-inactive-text);
+    transition:color 220ms ease;
+    -webkit-font-smoothing: antialiased;
+  }
+  .lang-segment.active{
+    color:#EEEEEE;
+  }
+  .lang-segment.lang-en{
+    font-family:var(--font-en);
+    font-size:12px;font-weight:600;letter-spacing:0.04em;
+  }
+  .lang-segment.lang-ar{
+    font-family:var(--font-ar);
+    font-size:13px;font-weight:700;
+  }
+  .lang-segment.lang-ar span{
+    display:inline-block;transform:translateY(-0.5px);
+  }
+
+  .subheading-row{
+    display:flex;align-items:center;justify-content:space-between;
+    font-size:13px;margin:2px 0 10px;padding:0 2px;
+  }
+  .dim{color:var(--dim)}
+  button{font-family:inherit;font-weight:700;cursor:pointer}
+  input,select,textarea{font-family:inherit;font-weight:700;color:var(--text)}
+
+  /* ---------- iOS Inset Grouped Week Strip ---------- */
+  .week{
+    display:flex;gap:5px;background:var(--surface);
+    border:0.5px solid var(--border);border-radius:var(--radius-lg);
+    padding:6px;margin:4px 0 12px;box-shadow:0 1px 3px rgba(0,0,0,0.04);
+  }
+  .week button{
+    flex:1;border:none;background:transparent;
+    border-radius:12px;padding:6px 2px;color:var(--text);
+    display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;
+  }
+  .week button .wd{font-size:11px;color:var(--dim)}
+  .week button .dn{font-size:17px;line-height:1.1}
+  .week button .cnt{font-size:10px;color:var(--dim)}
+  .week button.sel{background:var(--accent-soft)}
+  .week button.sel .wd,.week button.sel .cnt{color:var(--accent-highlight)}
+  .week button.sel .dn{color:var(--accent-highlight);font-weight:800}
+  @media (prefers-color-scheme: light){
+    .week button.sel .wd,.week button.sel .cnt,.week button.sel .dn{color:var(--accent)}
+  }
+
+  /* Day Nav & Routine Button */
+  .daynav{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px;gap:8px}
+  .nav-group{display:inline-flex;gap:4px}
+  .daynav button,.ghost{
+    border:0.5px solid var(--border);background:var(--surface);color:var(--text);
+    border-radius:10px;padding:6px 12px;min-height:34px;font-size:13px;
+    display:inline-flex;align-items:center;gap:4px;
+  }
+  .daynav button svg{width:14px;height:14px;stroke:currentColor;fill:none}
+  .routine-btn{
+    border:0.5px solid var(--accent);background:var(--accent-soft);color:var(--accent-highlight);
+    border-radius:10px;padding:6px 12px;font-size:13px;min-height:34px;display:flex;align-items:center;gap:6px;
+  }
+  .routine-btn svg{width:15px;height:15px;stroke:currentColor;fill:none}
+  @media (prefers-color-scheme: light){
+    .routine-btn{color:var(--accent)}
+  }
+
+  /* ---------- iOS Inset Grouped Progress Card ---------- */
+  .progress{
+    display:flex;align-items:center;gap:14px;background:var(--surface);
+    border:0.5px solid var(--border);border-radius:var(--radius-lg);
+    padding:14px 16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,0.04);
+  }
+  .ring{transform:rotate(-90deg)}
+  .ring .track{stroke:var(--surface-alt)}
+  .ring .bar{stroke:var(--accent);transition:stroke-dashoffset .3s ease}
+  .ringwrap{position:relative;width:64px;height:64px;flex:none}
+  .ringwrap .pct{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:15px;font-weight:800;
+  }
+  .progress h2{font-size:17px;margin:0 0 2px}
+
+  /* ---------- Filters ---------- */
+  .section-head{
+    display:flex;align-items:center;justify-content:space-between;margin:18px 2px 10px;
+  }
+  .section-head h2{font-size:17px;margin:0}
+  .filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .filters button{
+    border:0.5px solid var(--border);background:var(--surface);color:var(--dim);
+    border-radius:999px;padding:5px 13px;min-height:30px;font-size:12px;font-weight:700;
+  }
+  .filters button.sel{border-color:var(--accent);color:var(--accent-highlight);background:var(--accent-soft)}
+  @media (prefers-color-scheme: light){
+    .filters button.sel{color:var(--accent)}
+  }
+
+  /* ---------- iOS Inset Grouped Prayer Block Cards ---------- */
+  .blocks-list{display:flex;flex-direction:column;gap:12px}
+  .prayer-block{
+    background:var(--surface);border:0.5px solid var(--border);
+    border-radius:var(--radius-lg);padding:12px 14px 8px;
+    box-shadow:0 1px 3px rgba(0,0,0,0.04);
+  }
+  .prayer-block.is-active{
+    border-color:var(--accent);
+    box-shadow:0 0 0 1px var(--accent);
+  }
+  .p-header{
+    display:flex;align-items:flex-start;justify-content:space-between;
+    gap:8px;margin-bottom:8px;
+  }
+  .p-title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .p-name{font-size:16px}
+  .p-time{
+    font-size:12px;background:var(--surface-alt);border:0.5px solid var(--border);
+    border-radius:6px;padding:2px 6px;color:var(--dim);font-weight:700;
+  }
+  .p-active-badge{
+    font-size:10px;background:var(--accent);color:#EEEEEE;
+    border-radius:999px;padding:2px 7px;text-transform:uppercase;letter-spacing:0.5px;
+  }
+  .p-subtitle{font-size:12px;color:var(--dim);margin-top:2px;font-weight:500}
+  .p-actions{display:flex;align-items:center;gap:6px;flex:none}
+  .p-badge{
+    font-size:11px;background:var(--surface-alt);border-radius:999px;
+    padding:2px 8px;color:var(--dim);font-weight:700;
+  }
+  .p-badge.completed{
+    background:var(--emerald-soft);color:var(--emerald);border:0.5px solid var(--emerald);
+  }
+  .p-add-btn{
+    width:28px;height:28px;border-radius:50%;border:0.5px solid var(--border);
+    background:var(--surface-alt);display:flex;align-items:center;justify-content:center;
+    color:var(--text);padding:0;cursor:pointer;
+  }
+  .p-add-btn svg{width:14px;height:14px;stroke:currentColor;fill:none}
+  .p-add-btn:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-highlight)}
+
+  /* ---------- Apple Reminders-style Task Rows & Checkboxes ---------- */
+  .tasks-container{
+    display:flex;flex-direction:column;
+  }
+  .task{
+    position:relative;display:flex;gap:12px;align-items:flex-start;
+    padding:10px 0;background:transparent;
+    border-bottom:0.5px solid var(--hairline);
+    animation:task-in .18s ease-out;
+  }
+  .task:last-child{border-bottom:none}
+  @keyframes task-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+  @media (prefers-reduced-motion: reduce){ .task{animation:none} }
+
+  /* Circular Reminders Ring Checkbox */
+  .reminders-checkbox{
+    width:22px;height:22px;border-radius:50%;flex:none;margin-top:1px;
+    border:1.75px solid var(--dim);background:transparent;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;padding:0;
+    transition:background-color .18s ease, border-color .18s ease, transform .15s cubic-bezier(0.34, 1.5, 0.64, 1);
+  }
+  .reminders-checkbox svg{
+    width:12px;height:12px;stroke:#EEEEEE;fill:none;opacity:0;transform:scale(0.5);
+    transition:opacity .15s ease, transform .15s cubic-bezier(0.34, 1.5, 0.64, 1);
+  }
+  .task.done .reminders-checkbox{
+    background:var(--accent);border-color:var(--accent);transform:scale(1.02);
+  }
+  .task.done .reminders-checkbox svg{
+    opacity:1;transform:scale(1);
+  }
+
+  .task .body{flex:1;min-width:0;cursor:pointer}
+  .task .title{font-size:15px;word-break:break-word;line-height:1.25}
+  .task.done .title{text-decoration:line-through;color:var(--dim)}
+  .task .meta{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:4px;font-size:11px;color:var(--dim)}
+  .dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+  .chip{background:var(--surface-alt);border:0.5px solid var(--border);border-radius:999px;padding:2px 7px;font-size:10px}
+  .chip.chip-deen{color:var(--accent-highlight);border-color:var(--accent)}
+  @media (prefers-color-scheme: light){
+    .chip.chip-deen{color:var(--accent)}
+  }
+  .task .notes{font-size:12px;color:var(--dim);margin-top:3px;word-break:break-word;font-weight:500}
+  .task .acts{display:flex;gap:4px;flex:none}
+  .task .acts button{
+    border:0.5px solid var(--border);background:var(--surface-alt);color:var(--text);
+    border-radius:8px;padding:3px 8px;font-size:11px;min-height:26px;
+    display:inline-flex;align-items:center;gap:3px;
+  }
+  .task .acts button svg{width:12px;height:12px;stroke:currentColor;fill:none}
+  .task .acts button.del{color:var(--red)}
+
+  .block-empty{
+    font-size:12px;color:var(--dim);padding:8px;text-align:center;
+    font-weight:500;border:0.5px dashed var(--border);border-radius:10px;margin-bottom:4px;
+  }
+  .empty{
+    text-align:center;color:var(--dim);padding:24px 12px;
+    border:0.5px dashed var(--border);border-radius:var(--radius-lg);font-size:13px;
+  }
+
+  /* ---------- iOS Inset Grouped Blessings Card ---------- */
+  .blessings-card{
+    background:var(--surface-alt);border:0.5px solid var(--border);
+    border-radius:14px;padding:12px 14px;margin-top:8px;
+  }
+  .blessings-card h4{margin:0 0 2px;font-size:13px;display:flex;align-items:center;gap:6px}
+  .blessings-card h4 svg{width:14px;height:14px;stroke:currentColor;fill:none;color:var(--accent-highlight)}
+  .blessings-card p{margin:0 0 8px;font-size:11px;color:var(--dim);font-weight:500}
+  .blessing-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .blessing-num{
+    font-size:11px;color:var(--dim);width:18px;height:18px;border-radius:50%;
+    background:var(--surface);display:flex;align-items:center;justify-content:center;flex:none;
+  }
+  .blessing-input{
+    flex:1;border:0.5px solid var(--border);background:var(--surface);
+    border-radius:8px;padding:6px 10px;font-size:13px;font-weight:500;
+  }
+  .blessing-saved-note{font-size:10px;color:var(--accent-highlight);margin-top:2px;font-weight:500}
+  @media (prefers-color-scheme: light){
+    .blessing-saved-note{color:var(--accent)}
+  }
+
+  /* ---------- Overdue Inset Grouped ---------- */
+  .card.overdue{
+    background:var(--surface);border:0.5px solid var(--red);
+    border-radius:var(--radius-lg);padding:14px;margin-top:16px;
+  }
+  .overdue h2{color:var(--red);font-size:16px}
+
+  /* ---------- Floating Thumb-Friendly '+' Button ---------- */
+  .fab-add{
+    position:fixed;z-index:90;
+    bottom:calc(18px + env(safe-area-inset-bottom, 0px));
+    width:56px;height:56px;border-radius:50%;
+    background:var(--accent);color:#EEEEEE;border:none;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 6px 18px rgba(22, 125, 141, 0.45);cursor:pointer;
+  }
+  html[dir="ltr"] .fab-add{ right:calc(50% - 226px); }
+  html[dir="rtl"] .fab-add{ left:calc(50% - 226px); }
+  @media (max-width:480px){
+    html[dir="ltr"] .fab-add{ right:18px; }
+    html[dir="rtl"] .fab-add{ left:18px; }
+  }
+  .fab-add:active{transform:scale(0.92)}
+  .fab-add svg{width:24px;height:24px;stroke:#EEEEEE;fill:none}
+
+  /* ---------- Native iOS Bottom Sheet Modals ---------- */
+  .modal-backdrop{
+    position:fixed;inset:0;z-index:9000;background:rgba(7, 27, 43, 0.65);
+    display:flex;align-items:flex-end;justify-content:center;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    animation:backdropFade .2s ease-out;
+  }
+  @keyframes backdropFade{from{opacity:0}to{opacity:1}}
+
+  .modal-card{
+    background:var(--surface);border:0.5px solid var(--border);
+    border-radius:24px 24px 0 0;max-width:480px;width:100%;
+    padding:10px 18px calc(24px + env(safe-area-inset-bottom, 0px));
+    box-shadow:0 -8px 30px rgba(0,0,0,0.35);max-height:88vh;overflow-y:auto;
+    animation:sheetSlideUp 340ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes sheetSlideUp{
+    from{transform:translateY(100%)}
+    to{transform:translateY(0)}
+  }
+
+  /* Grabber handle */
+  .sheet-handle{
+    width:36px;height:4px;border-radius:999px;
+    background:var(--sheet-handle);margin:4px auto 14px;flex:none;
+  }
+  .modal-header{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:14px;padding-bottom:10px;border-bottom:0.5px solid var(--border);
+  }
+  .modal-title{font-size:17px;margin:0;display:flex;align-items:center;gap:6px}
+  .modal-title svg{width:17px;height:17px;stroke:currentColor;fill:none}
+  .modal-close-btn{
+    width:28px;height:28px;border-radius:50%;border:none;
+    background:var(--surface-alt);color:var(--text);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .modal-close-btn svg{width:14px;height:14px;stroke:currentColor;fill:none}
+
+  /* Form inside Bottom Sheet */
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12px;margin-bottom:4px;color:var(--dim)}
+  .field input,.field select,.field textarea{
+    width:100%;border:0.5px solid var(--border);background:var(--surface-alt);
+    border-radius:12px;padding:9px 12px;font-size:15px;min-height:38px;
+  }
+  .field textarea{resize:vertical;min-height:60px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .err{color:var(--red);font-size:12px;margin-top:3px}
+  .rowbtns{display:flex;gap:8px;margin-top:16px}
+  .rowbtns .primary{flex:1}
+
+  .primary{
+    background:var(--accent);color:#EEEEEE;border:none;border-radius:12px;
+    padding:11px 18px;font-size:15px;min-height:42px;width:100%;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  }
+  .primary svg{width:16px;height:16px;stroke:currentColor;fill:none}
+
+  /* Settings Row & iOS Switch */
+  .setting-row{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:11px 0;border-bottom:0.5px solid var(--hairline);
+  }
+  .setting-info{flex:1}
+  .setting-label{font-size:14px;color:var(--text);line-height:1.25}
+  .setting-sub{font-size:11px;color:var(--dim);margin-top:2px;font-weight:500}
+  
+  .switch{
+    position:relative;display:inline-block;width:44px;height:26px;flex:none;
+  }
+  .switch input{opacity:0;width:0;height:0}
+  .switch-slider{
+    position:absolute;cursor:pointer;inset:0;background:var(--surface-alt);
+    border:0.5px solid var(--border);border-radius:999px;transition:.25s ease;
+  }
+  .switch-slider:before{
+    position:absolute;content:"";height:20px;width:20px;left:2px;bottom:2px;
+    background:#EEEEEE;border-radius:50%;transition:.25s ease;
+    box-shadow:0 2px 4px rgba(0,0,0,0.2);
+  }
+  @media (prefers-color-scheme: light){
+    .switch-slider:before{background:#FFFFFF}
+  }
+  .switch input:checked + .switch-slider{
+    background:var(--accent);border-color:var(--accent);
+  }
+  .switch input:checked + .switch-slider:before{
+    transform:translateX(18px);
+  }
+
+  .timing-segmented{
+    display:inline-flex;align-items:center;background:var(--surface-alt);
+    border:0.5px solid var(--border);border-radius:999px;padding:3px;gap:2px;
+  }
+  .timing-pill{
+    border:none;background:transparent;color:var(--dim);font-size:11px;
+    font-weight:700;padding:4px 9px;border-radius:999px;cursor:pointer;
+  }
+  .timing-pill.active{
+    background:var(--accent);color:#EEEEEE;
+  }
+
+  /* Toast notification */
+  .in-app-toast{
+    position:fixed;bottom:calc(28px + env(safe-area-inset-bottom, 0px));
+    left:50%;transform:translateX(-50%) translateY(0);
+    background:#0D273B;color:#EEEEEE;border:0.5px solid #167D8D;
+    padding:9px 16px;border-radius:12px;font-size:12px;font-weight:600;
+    box-shadow:0 6px 20px rgba(0,0,0,0.35);z-index:99999;
+    display:flex;align-items:center;gap:6px;animation:toastIn .22s ease-out;
+  }
+  .in-app-toast svg{width:14px;height:14px;stroke:currentColor;fill:none}
+  @keyframes toastIn{
+    from{opacity:0;transform:translateX(-50%) translateY(10px)}
+    to{opacity:1;transform:translateX(-50%) translateY(0)}
+  }
+
+  /* RTL Alignments */
+  html[dir="rtl"] .p-title-row{direction:rtl}
+  html[dir="rtl"] .brand-left{direction:rtl}
+  html[dir="rtl"] .blessing-saved-note{text-align:left}
+  html[dir="ltr"] .blessing-saved-note{text-align:right}
+  html[dir="rtl"] .switch input:checked + .switch-slider:before{transform:translateX(18px)}
+</style>
+</head>
+<body>
+<!-- iOS Splash Intro Overlay (~4 Seconds) -->
+<div id="splashScreen">
+  <div class="splash-container">
+    <img src="baraka-icon.png" alt="BARAKA" class="splash-logo">
+    <div class="splash-text-wrap">
+      <h1 class="splash-title">BARAKA</h1>
+      <p class="splash-subtitle">ToDo LisT</p>
+    </div>
+  </div>
+</div>
+
+<div class="wrap" id="app"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   BARAKA — ToDo LisT (Ouazzane, Morocco — GMT)
+   Storage Keys:
+     - Tasks: "task-planner.tasks.v1"
+     - Blessings: "task-planner.blessings.v1"
+     - Language: "baraka.lang.v1"
+     - Prayer Times Cache: "baraka.prayerTimes.v1"
+     - Notifications: "baraka.notifications.v1"
+   ============================================================ */
+const STORAGE_KEY = "task-planner.tasks.v1";
+const BLESSINGS_KEY = "task-planner.blessings.v1";
+const LANG_KEY = "baraka.lang.v1";
+const PRAYER_CACHE_KEY = "baraka.prayerTimes.v1";
+const NOTIFS_KEY = "baraka.notifications.v1";
+
+/* ---------- Safe Fallback Prayer Times (Ouazzane, GMT) ---------- */
+const FALLBACK_PRAYER_TIMES = {
+  fajr: "05:33",
+  duha: "10:00",
+  dhuhr: "12:15",
+  asr: "14:53",
+  maghrib: "17:18",
+  isha: "18:36"
+};
+
+/* ---------- Notifications Settings State ---------- */
+const defaultNotifSettings = {
+  enabled: true,
+  prayerAlerts: true,
+  timedTaskAlerts: true,
+  accountabilityAlerts: true,
+  offsetMinutes: 0
+};
+
+function loadNotifSettings(){
+  try {
+    const raw = localStorage.getItem(NOTIFS_KEY);
+    return raw ? Object.assign({}, defaultNotifSettings, JSON.parse(raw)) : defaultNotifSettings;
+  } catch(e){ return defaultNotifSettings; }
+}
+
+function saveNotifSettings(settings){
+  try {
+    localStorage.setItem(NOTIFS_KEY, JSON.stringify(settings));
+  } catch(e){}
+}
+
+let notifSettings = loadNotifSettings();
+
+/* ---------- Internationalization Dictionaries (Zero Emojis) ---------- */
+const I18N = {
+  en: {
+    appTitle: "BARAKA",
+    appSubtitle: "ToDo LisT",
+    cityLabel: "Ouazzane, Morocco (GMT)",
+    today: "Today",
+    prev: "Prev",
+    next: "Next",
+    loadRoutine: "Load Daily Routine",
+    routineLoadedAlert: "Daily Routine is already loaded for this day!",
+    doneOf: "done",
+    noTasksToday: "No tasks scheduled for this day",
+    allDoneEncouragement: "All prayer blocks completed — Barakah achieved!",
+    progressingEncouragement: "Progressing through prayer blocks",
+    addTaskMain: "Add a task",
+    prayerBlocksTitle: "Prayer Time Blocks",
+    filterAll: "All",
+    filterActive: "Active",
+    filterDone: "Done",
+    activeBlockBadge: "Active Block",
+    noTasksBlock: "No tasks in this block yet.",
+    noTasksFilter: "No tasks match the active filter.",
+    blessingsTitle: "3 Blessings Today (Gratitude & Reflection)",
+    blessingsSub: "Recall 3 blessings Allah granted you today before sleeping.",
+    blessingPlaceholder: [
+      "1st blessing...",
+      "2nd blessing...",
+      "3rd blessing..."
+    ],
+    blessingAutoSaved: "Auto-saved for",
+    overdueTitle: "Overdue",
+    moveToToday: "Move to today",
+    editTask: "Edit Task",
+    addTaskModalTitle: "Add Task to Prayer Block",
+    fieldWhat: "What do you need to do?",
+    fieldWhatPlaceholder: "e.g. Fajr Prayer & Morning Adhkar",
+    fieldWhatError: "Enter a task title before saving",
+    fieldBlock: "Prayer Block (Ouazzane, GMT)",
+    fieldDate: "Date",
+    fieldTime: "Time (optional)",
+    fieldPriority: "Priority",
+    fieldCategory: "Category / Pillar",
+    fieldNotes: "Notes / Intentions (optional)",
+    fieldNotesPlaceholder: "Notes, steps, or intention...",
+    btnSave: "Save changes",
+    btnAdd: "Add task",
+    btnCancel: "Cancel",
+    btnEdit: "Edit",
+    btnDelete: "Delete",
+    noCategory: "No category",
+    notifModalTitle: "Notification Settings",
+    notifMaster: "Enable Notifications",
+    notifMasterSub: "Allow alerts on your device",
+    notifPrayers: "Prayer Time Alerts (6 blocks)",
+    notifPrayersSub: "Fajr, Duha, Dhuhr, Asr, Maghrib, Isha",
+    notifTasks: "Timed Task Alerts",
+    notifTasksSub: "Alerts for tasks scheduled with a specific time",
+    notifAccountability: "Unfinished Block Accountability Alerts",
+    notifAccountabilitySub: "Alerts at next prayer if current block has undone tasks",
+    notifTiming: "Notification Timing",
+    notifExact: "At exact time",
+    notif10m: "10 min before",
+    notifTestBtn: "Send Test Notification",
+    notifTestSent: "Test notification sent successfully",
+    notifDenied: "Notifications permission was not granted.",
+    missedTitle: "BARAKA · Missed Block Alert",
+    missedBody: "{block} time ended with {n} unfinished task(s)! Stay on track and check them now.",
+    blocks: {
+      fajr: { name: "Fajr", subtitle: "Start of Day & Hardest Task" },
+      duha: { name: "Duha", subtitle: "Recharge & 2nd Core Task" },
+      dhuhr: { name: "Dhuhr", subtitle: "Big Rest & 3rd Core Task" },
+      asr: { name: "Asr", subtitle: "Mental/Dhikr Session & Light Tasks" },
+      maghrib: { name: "Maghrib", subtitle: "Quran, Reading, Family & Calm" },
+      isha: { name: "Isha", subtitle: "Wind Down, 3 Blessings & Sleep" }
+    },
+    categories: [
+      { id: "Deen", label: "Deen" },
+      { id: "Work", label: "Work" },
+      { id: "Study", label: "Study" },
+      { id: "Rest & Health", label: "Rest & Health" },
+      { id: "Home", label: "Home" },
+      { id: "Sport", label: "Sport" },
+      { id: "Shopping", label: "Shopping" }
+    ],
+    priorities: [
+      { value: "high", label: "High" },
+      { value: "medium", label: "Medium" },
+      { value: "low", label: "Low" }
+    ],
+    weekdays: ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
+    weekdaysShort: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],
+    months: ["January","February","March","April","May","June","July","August","September","October","November","December"]
+  },
+  ar: {
+    appTitle: "بركة",
+    appSubtitle: "قائمة المهام اليومية",
+    cityLabel: "وزان، المغرب (توقيت غرينتش)",
+    today: "اليوم",
+    prev: "السابق",
+    next: "التالي",
+    loadRoutine: "تعبئة روتين اليوم",
+    routineLoadedAlert: "روتين اليوم تم تحميله مسبقاً لهذا التاريخ!",
+    doneOf: "منجز من",
+    noTasksToday: "لا توجد مهام مجدولة لهذا اليوم بعد",
+    allDoneEncouragement: "اكتملت جميع فترات الصلاة — بارك الله في يومك!",
+    progressingEncouragement: "إنجاز مستمر عبر فترات الصلاة اليومية",
+    addTaskMain: "إضافة مهمة",
+    prayerBlocksTitle: "فترات الصلاة والبركة",
+    filterAll: "الكل",
+    filterActive: "المتبقية",
+    filterDone: "المنجزة",
+    activeBlockBadge: "الفترة الحالية",
+    noTasksBlock: "لا توجد مهام في هذه الفترة بعد.",
+    noTasksFilter: "لا توجد مهام تطابق هذا التصنيف.",
+    blessingsTitle: "٣ نعم اليوم (شكر وتأمل)",
+    blessingsSub: "استحضر ٣ نعم أنعم الله بها عليك اليوم قبل النوم.",
+    blessingPlaceholder: [
+      "النعمة الأولى...",
+      "النعمة الثانية...",
+      "النعمة الثالثة..."
+    ],
+    blessingAutoSaved: "حُفظ تلقائياً لتاريخ",
+    overdueTitle: "مهام متأخرة",
+    moveToToday: "نقل لليوم",
+    editTask: "تعديل المهمة",
+    addTaskModalTitle: "إضافة مهمة إلى فترة الصلاة",
+    fieldWhat: "ما الذي تريد إنجازه؟",
+    fieldWhatPlaceholder: "مثلاً: صلاة الفجر وأذكار الصباح",
+    fieldWhatError: "يرجى كتابة عنوان المهمة قبل الحفظ",
+    fieldBlock: "فترة الصلاة (وزان، المغرب)",
+    fieldDate: "التاريخ",
+    fieldTime: "الوقت (اختياري)",
+    fieldPriority: "الأولوية",
+    fieldCategory: "الركن / التصنيف",
+    fieldNotes: "ملاحظات أو النية (اختياري)",
+    fieldNotesPlaceholder: "ملاحظات، خطوات، أو استحضار النية...",
+    btnSave: "حفظ التعديلات",
+    btnAdd: "إضافة المهمة",
+    btnCancel: "إلغاء",
+    btnEdit: "تعديل",
+    btnDelete: "حذف",
+    noCategory: "بدون تصنيف",
+    notifModalTitle: "إعدادات الإشعارات والتنبيهات",
+    notifMaster: "تفعيل الإشعارات",
+    notifMasterSub: "السماح بتلقي التنبيهات على هاتفك",
+    notifPrayers: "تنبيهات الصلوات الست",
+    notifPrayersSub: "الفجر، الضحى، الظهر، العصر، المغرب، العشاء",
+    notifTasks: "تنبيهات المهام المحددة بوقت",
+    notifTasksSub: "تنبيهات للمهام التي حددت لها وقتاً دقيقاً",
+    notifAccountability: "تنبيه المهام الفائتة عند دخول الفترة التالية",
+    notifAccountabilitySub: "تنبيه فوري عند انتهاء وقت الفترة وبقاء مهام غير منجزة",
+    notifTiming: "توقيت التنبيه المسبق",
+    notifExact: "عند الوقت بالضبط",
+    notif10m: "قبلها بـ ١٠ دقائق",
+    notifTestBtn: "إرسال إشعار تجريبي",
+    notifTestSent: "تم إرسال إشعار تجريبي بنجاح",
+    notifDenied: "لم يتم منح إذن الإشعارات.",
+    missedTitle: "BARAKA · تنبيه مهام فائتة",
+    missedBody: "انتهى وقت {block} وما زالت لديك {n} مهام غير منجزة! لا تضيّع بركة يومك، راجعها الآن.",
+    blocks: {
+      fajr: { name: "الفجر", subtitle: "بداية اليوم وأصعب مهمة" },
+      duha: { name: "الضحى", subtitle: "تجديد الطاقة والمهمة الثانية" },
+      dhuhr: { name: "الظهر", subtitle: "وقت الراحة الكبير والمهمة الثالثة" },
+      asr: { name: "العصر", subtitle: "الجلسة النفسية والأعمال الخفيفة" },
+      maghrib: { name: "المغرب", subtitle: "قرآن، قراءة، عائلة وهدوء" },
+      isha: { name: "العشاء", subtitle: "٣ نعم اليوم والنوم المبكر" }
+    },
+    categories: [
+      { id: "Deen", label: "الدين" },
+      { id: "Work", label: "العمل" },
+      { id: "Study", label: "الدراسة" },
+      { id: "Rest & Health", label: "الراحة والصحة" },
+      { id: "Home", label: "المنزل" },
+      { id: "Sport", label: "الرياضة" },
+      { id: "Shopping", label: "المشتريات" }
+    ],
+    priorities: [
+      { value: "high", label: "عالية" },
+      { value: "medium", label: "متوسطة" },
+      { value: "low", label: "منخفضة" }
+    ],
+    weekdays: ["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"],
+    weekdaysShort: ["أحد","إثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"],
+    months: ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"]
+  }
+};
+
+/* ---------- Language State ---------- */
+let currentLang = localStorage.getItem(LANG_KEY) || "ar";
+if (currentLang !== "ar" && currentLang !== "en") currentLang = "ar";
+function applyLanguage(lang){
+  currentLang = lang;
+  localStorage.setItem(LANG_KEY, lang);
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+}
+applyLanguage(currentLang);
+
+function t(){
+  return I18N[currentLang] || I18N.en;
+}
+
+/* ---------- In-App Toast Helper ---------- */
+function showToast(msg){
+  const existing = document.querySelector(".in-app-toast");
+  if (existing) existing.remove();
+  const toast = document.createElement("div");
+  toast.className = "in-app-toast";
+  toast.innerHTML = bellIconSVG() + '<span>' + esc(msg) + '</span>';
+  document.body.appendChild(toast);
+  setTimeout(() => {
+    toast.style.transition = "opacity .3s ease";
+    toast.style.opacity = "0";
+    setTimeout(() => toast.remove(), 320);
+  }, 2600);
+}
+
+/* ---------- AlAdhan API & Monthly Cache ---------- */
+function getCachedMonthPrayerTimes(yearMonthKey){
+  try {
+    const raw = localStorage.getItem(PRAYER_CACHE_KEY);
+    const all = raw ? JSON.parse(raw) : {};
+    return all[yearMonthKey] || null;
+  } catch(e){ return null; }
+}
+
+function saveCachedMonthPrayerTimes(yearMonthKey, daysData){
+  try {
+    const raw = localStorage.getItem(PRAYER_CACHE_KEY);
+    const all = raw ? JSON.parse(raw) : {};
+    all[yearMonthKey] = daysData;
+    localStorage.setItem(PRAYER_CACHE_KEY, JSON.stringify(all));
+  } catch(e){}
+}
+
+function cleanTime(str){
+  if (!str) return "";
+  const clean = str.split(" ")[0].trim();
+  const parts = clean.split(":");
+  if (parts.length >= 2){
+    return parts[0].padStart(2, "0") + ":" + parts[1].padStart(2, "0");
+  }
+  return clean;
+}
+
+async function fetchMonthPrayerTimes(year, month){
+  const ymKey = year + "-" + String(month).padStart(2, "0");
+  const cached = getCachedMonthPrayerTimes(ymKey);
+  if (cached) return cached;
+
+  const url = `https://api.aladhan.com/v1/calendarByCity/${year}/${month}?city=Ouazzane&country=Morocco&method=21`;
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const json = await res.json();
+    if (json.code === 200 && Array.isArray(json.data)){
+      const daysMap = {};
+      json.data.forEach(item => {
+        const timings = item.timings;
+        const dObj = item.date.gregorian;
+        const dKey = dObj.year + "-" + String(dObj.month.number).padStart(2, "0") + "-" + String(dObj.day).padStart(2, "0");
+        daysMap[dKey] = {
+          fajr: cleanTime(timings.Fajr) || FALLBACK_PRAYER_TIMES.fajr,
+          duha: "10:00",
+          dhuhr: cleanTime(timings.Dhuhr) || FALLBACK_PRAYER_TIMES.dhuhr,
+          asr: cleanTime(timings.Asr) || FALLBACK_PRAYER_TIMES.asr,
+          maghrib: cleanTime(timings.Maghrib) || FALLBACK_PRAYER_TIMES.maghrib,
+          isha: cleanTime(timings.Isha) || FALLBACK_PRAYER_TIMES.isha
+        };
+      });
+      saveCachedMonthPrayerTimes(ymKey, daysMap);
+      return daysMap;
+    }
+  } catch(err){
+    console.warn("Could not fetch AlAdhan API, using fallback times:", err);
+  }
+  return null;
+}
+
+function getPrayerTimesForDate(dateKey){
+  const parts = dateKey.split("-");
+  const ymKey = parts[0] + "-" + parts[1];
+  const cached = getCachedMonthPrayerTimes(ymKey);
+  if (cached && cached[dateKey]){
+    return cached[dateKey];
+  }
+  return FALLBACK_PRAYER_TIMES;
+}
+
+function ensurePrayerTimesLoadedForDate(dateKey){
+  const parts = dateKey.split("-");
+  const year = parseInt(parts[0], 10);
+  const month = parseInt(parts[1], 10);
+  const ymKey = parts[0] + "-" + parts[1];
+  if (!getCachedMonthPrayerTimes(ymKey)){
+    fetchMonthPrayerTimes(year, month).then(res => {
+      if (res){
+        BarakaNotifications.resync();
+        if (state.selectedDate.startsWith(ymKey)) render();
+      }
+    });
+  }
+}
+
+/* ---------- Date & Priority Helpers ---------- */
+function toKey(d){
+  const m = String(d.getMonth()+1).padStart(2,"0");
+  const day = String(d.getDate()).padStart(2,"0");
+  return d.getFullYear() + "-" + m + "-" + day;
+}
+function todayKey(){ return toKey(new Date()); }
+function parseKey(key){ return new Date(key + "T00:00:00"); }
+function shiftKey(key, days){
+  const d = parseKey(key); d.setDate(d.getDate()+days); return toKey(d);
+}
+function dayLabel(key){
+  const d = parseKey(key);
+  const tr = t();
+  return tr.weekdays[d.getDay()] + " " + d.getDate() + " " + tr.months[d.getMonth()];
+}
+
+const PRIORITIES_META = [
+  { value: "high",   color: "var(--red)" },
+  { value: "medium", color: "var(--amber)" },
+  { value: "low",    color: "var(--accent)" }
+];
+
+function priorityMeta(p){
+  return PRIORITIES_META.find(x => x.value === p) || PRIORITIES_META[1];
+}
+
+function mapTimeToBlock(timeStr, dateKey){
+  const pt = getPrayerTimesForDate(dateKey || todayKey());
+  if (!timeStr) return "fajr";
+  if (timeStr < pt.duha) return "fajr";
+  if (timeStr < pt.dhuhr) return "duha";
+  if (timeStr < pt.asr) return "dhuhr";
+  if (timeStr < pt.maghrib) return "asr";
+  if (timeStr < pt.isha) return "maghrib";
+  return "isha";
+}
+
+function getActivePrayerBlockId(dateKey){
+  const now = new Date();
+  const curTime = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+  const pt = getPrayerTimesForDate(dateKey || todayKey());
+  if (curTime < pt.duha) return "fajr";
+  if (curTime < pt.dhuhr) return "duha";
+  if (curTime < pt.asr) return "dhuhr";
+  if (curTime < pt.maghrib) return "asr";
+  if (curTime < pt.isha) return "maghrib";
+  return "isha";
+}
+
+function esc(s){
+  return String(s ?? "").replace(/[&<>"']/g, c =>
+    ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+}
+
+/* ---------- Storage & Tasks State ---------- */
+function loadTasks(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(arr)) return [];
+    return arr.map(t => ({
+      ...t,
+      prayerBlock: t.prayerBlock || mapTimeToBlock(t.time, t.date)
+    }));
+  } catch(e){ return []; }
+}
+function saveTasks(){
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.tasks)); } catch(e){}
+  BarakaNotifications.resync();
+}
+
+function loadBlessings(){
+  try {
+    const raw = localStorage.getItem(BLESSINGS_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch(e){ return {}; }
+}
+function saveBlessings(dateKey, blessingsArray){
+  try {
+    const all = loadBlessings();
+    all[dateKey] = blessingsArray;
+    localStorage.setItem(BLESSINGS_KEY, JSON.stringify(all));
+  } catch(e){}
+}
+
+const state = {
+  tasks: loadTasks(),
+  selectedDate: todayKey(),
+  filter: "all",
+  editingId: null,
+  formOpen: false,
+  formPresetBlock: null,
+  notifModalOpen: false
+};
+
+function nextId(){
+  return state.tasks.reduce((max, t) => Math.max(max, t.id), 0) + 1;
+}
+
+function sortTasks(tasks){
+  return [...tasks].sort((a, b) => {
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    const at = a.time || "99:99", bt = b.time || "99:99";
+    if (at !== bt) return at < bt ? -1 : 1;
+    return a.id - b.id;
+  });
+}
+
+/* ---------- Mutations ---------- */
+function addTask(f){
+  state.tasks.push({
+    id: nextId(),
+    title: f.title.trim(),
+    notes: f.notes.trim(),
+    date: f.date,
+    time: f.time || "",
+    prayerBlock: f.prayerBlock || "fajr",
+    priority: f.priority,
+    category: f.category || "",
+    done: false
+  });
+  saveTasks();
+}
+
+function updateTask(id, f){
+  const t = state.tasks.find(x => x.id === id);
+  if (!t) return;
+  Object.assign(t, {
+    title: f.title.trim(),
+    notes: f.notes.trim(),
+    date: f.date,
+    time: f.time || "",
+    prayerBlock: f.prayerBlock || t.prayerBlock || "fajr",
+    priority: f.priority,
+    category: f.category || ""
+  });
+  saveTasks();
+}
+
+function toggleTask(id){
+  const t = state.tasks.find(x => x.id === id);
+  if (t){ t.done = !t.done; saveTasks(); }
+  render();
+}
+
+function deleteTask(id){
+  state.tasks = state.tasks.filter(x => x.id !== id);
+  if (state.editingId === id){
+    state.editingId = null;
+    state.formOpen = false;
+    state.formPresetBlock = null;
+  }
+  saveTasks();
+  render();
+}
+
+function moveToToday(id){
+  const t = state.tasks.find(x => x.id === id);
+  if (t){ t.date = todayKey(); saveTasks(); }
+  render();
+}
+
+/* ---------- Routine Generator ---------- */
+function getDailyRoutineData(dateKey){
+  const pt = getPrayerTimesForDate(dateKey);
+  const isAr = currentLang === "ar";
+  return [
+    {
+      block: "fajr", time: pt.fajr,
+      title: isAr ? "صلاة الفجر وأذكار الصباح" : "Fajr Prayer & Morning Adhkar",
+      category: "Deen", priority: "high",
+      notes: isAr ? "بركة بداية اليوم واستفتاح مبارك" : "Barakah start of day & dawn remembrance"
+    },
+    {
+      block: "fajr", time: "06:15",
+      title: isAr ? "أصعب وأهم مهمة في اليوم (تركيز عميق)" : "Hardest Task of the Day (Deep Work / Study)",
+      category: "Work", priority: "high",
+      notes: isAr ? "استغلال ذروة التركيز والصفاء الذهني" : "Peak cognitive focus"
+    },
+    {
+      block: "duha", time: pt.duha,
+      title: isAr ? "صلاة الضحى واستراحة قصيرة" : "Duha Prayer & Short Break",
+      category: "Deen", priority: "medium",
+      notes: isAr ? "ركعتان تجزئ عن صدقة مفاصلك" : "2 or 4 rak'ahs + hydration"
+    },
+    {
+      block: "duha", time: "10:30",
+      title: isAr ? "إنجاز المهمة الجوهرية الثانية" : "2nd Core Task",
+      category: "Work", priority: "high",
+      notes: ""
+    },
+    {
+      block: "dhuhr", time: pt.dhuhr,
+      title: isAr ? "صلاة الظهر" : "Dhuhr Prayer",
+      category: "Deen", priority: "medium", notes: ""
+    },
+    {
+      block: "dhuhr", time: "12:45",
+      title: isAr ? "وقت الراحة الكبير والقيلولة" : "Big Rest / Recharge (Lunch & Qailulah)",
+      category: "Rest & Health", priority: "medium",
+      notes: isAr ? "استراحة منتصف النهار لشحن الطاقة" : "Midday recharge & power nap"
+    },
+    {
+      block: "dhuhr", time: "13:30",
+      title: isAr ? "المهمة الجوهرية الثالثة" : "3rd Core Task",
+      category: "Study", priority: "medium", notes: ""
+    },
+    {
+      block: "asr", time: pt.asr,
+      title: isAr ? "صلاة العصر والجلسة النفسية والأذكار" : "Asr Prayer & Mental/Dhikr Session",
+      category: "Deen", priority: "medium",
+      notes: isAr ? "أذكار المساء وحفظ النفس" : "Evening protection adhkar"
+    },
+    {
+      block: "asr", time: "15:30",
+      title: isAr ? "أعمال خفيفة ومتابعات سريعة" : "Light Tasks & Follow-ups",
+      category: "Work", priority: "low",
+      notes: isAr ? "مراسلات، ترتيبات، ومراجعة أوراق" : "Admin, communications, organizing"
+    },
+    {
+      block: "maghrib", time: pt.maghrib,
+      title: isAr ? "صلاة المغرب" : "Maghrib Prayer",
+      category: "Deen", priority: "high", notes: ""
+    },
+    {
+      block: "maghrib", time: "17:40",
+      title: isAr ? "ورد القرآن وقراءة وجلسة عائلية" : "Quran / Reading / Family Time",
+      category: "Deen", priority: "medium",
+      notes: isAr ? "هدوء وسكينة المساء مع الأهل" : "Calm evening wind-down"
+    },
+    {
+      block: "isha", time: pt.isha,
+      title: isAr ? "صلاة العشاء" : "Isha Prayer",
+      category: "Deen", priority: "high", notes: ""
+    },
+    {
+      block: "isha", time: "21:00",
+      title: isAr ? "تحديد أهم ٣ مهام للغد والنوم مبكراً" : "Plan Tomorrow's Top 3 Tasks & Sleep Early",
+      category: "Rest & Health", priority: "high",
+      notes: isAr ? "كتابة ٣ نعم في البطاقة وإطفاء الأنوار" : "Fill 3 blessings card & lights off"
+    }
+  ];
+}
+
+function loadDailyRoutine(dateKey){
+  const routineData = getDailyRoutineData(dateKey);
+  const existingTitles = new Set(
+    state.tasks.filter(t => t.date === dateKey).map(t => t.title.toLowerCase())
+  );
+  let addedCount = 0;
+  for (const item of routineData){
+    if (!existingTitles.has(item.title.toLowerCase())){
+      state.tasks.push({
+        id: nextId(),
+        title: item.title,
+        notes: item.notes,
+        date: dateKey,
+        time: item.time,
+        prayerBlock: item.block,
+        priority: item.priority,
+        category: item.category,
+        done: false
+      });
+      existingTitles.add(item.title.toLowerCase());
+      addedCount++;
+    }
+  }
+  if (addedCount > 0){
+    saveTasks();
+    render();
+  } else {
+    alert(t().routineLoadedAlert);
+  }
+}
+
+/* ============================================================
+   Capacitor iOS-Ready LocalNotifications Engine (BarakaNotifications)
+   ============================================================ */
+const BarakaNotifications = {
+  isCapacitor: function(){
+    return typeof window !== "undefined" && window.Capacitor?.Plugins?.LocalNotifications;
+  },
+
+  requestPermission: async function(){
+    if (!notifSettings.enabled) return false;
+    if (this.isCapacitor()){
+      try {
+        const res = await window.Capacitor.Plugins.LocalNotifications.requestPermissions();
+        return res.display === "granted";
+      } catch(e){ return false; }
+    } else if ("Notification" in window){
+      if (Notification.permission === "granted") return true;
+      if (Notification.permission !== "denied"){
+        const res = await Notification.requestPermission();
+        return res === "granted";
+      }
+    }
+    return false;
+  },
+
+  sendImmediate: function(title, body){
+    if (this.isCapacitor()){
+      window.Capacitor.Plugins.LocalNotifications.schedule({
+        notifications: [{
+          id: Math.floor(Math.random() * 100000) + 1,
+          title: title,
+          body: body,
+          sound: 'default'
+        }]
+      });
+    } else if ("Notification" in window && Notification.permission === "granted"){
+      try {
+        new Notification(title, { body: body, icon: 'baraka-icon.png' });
+      } catch(e){
+        showToast(title + " — " + body);
+      }
+    } else {
+      showToast(title + " — " + body);
+    }
+  },
+
+  resync: async function(){
+    if (!notifSettings.enabled) {
+      if (this.isCapacitor()){
+        try {
+          const pending = await window.Capacitor.Plugins.LocalNotifications.getPending();
+          if (pending?.notifications?.length){
+            await window.Capacitor.Plugins.LocalNotifications.cancel({ notifications: pending.notifications });
+          }
+        } catch(e){}
+      }
+      return;
+    }
+
+    const tr = t();
+    const notificationsToSchedule = [];
+    let notifCounter = 1000;
+    const now = new Date();
+    const todayStr = todayKey();
+
+    const blockTransitions = [
+      { current: "fajr", next: "duha" },
+      { current: "duha", next: "dhuhr" },
+      { current: "dhuhr", next: "asr" },
+      { current: "asr", next: "maghrib" },
+      { current: "maghrib", next: "isha" },
+      { current: "isha", next: "night", defaultTime: "21:30" }
+    ];
+
+    for (let dayOffset = 0; dayOffset < 7; dayOffset++){
+      const dateKey = shiftKey(todayStr, dayOffset);
+      const pt = getPrayerTimesForDate(dateKey);
+      const dayTasks = state.tasks.filter(t => t.date === dateKey);
+
+      // a. Prayer alerts
+      if (notifSettings.prayerAlerts){
+        const prayerKeys = ["fajr", "duha", "dhuhr", "asr", "maghrib", "isha"];
+        for (const pKey of prayerKeys){
+          const pTime = pt[pKey];
+          if (!pTime) continue;
+          const [hh, mm] = pTime.split(":").map(Number);
+          const schedDate = parseKey(dateKey);
+          schedDate.setHours(hh, mm - notifSettings.offsetMinutes, 0, 0);
+
+          if (schedDate > now){
+            const bInfo = tr.blocks[pKey];
+            notificationsToSchedule.push({
+              id: notifCounter++,
+              title: "BARAKA · " + bInfo.name + " (" + pTime + ")",
+              body: bInfo.subtitle,
+              schedule: { at: schedDate },
+              sound: 'default'
+            });
+          }
+        }
+      }
+
+      // b. Timed task alerts
+      if (notifSettings.timedTaskAlerts){
+        for (const task of dayTasks){
+          if (!task.done && task.time){
+            const [hh, mm] = task.time.split(":").map(Number);
+            const schedDate = parseKey(dateKey);
+            schedDate.setHours(hh, mm - notifSettings.offsetMinutes, 0, 0);
+
+            if (schedDate > now){
+              notificationsToSchedule.push({
+                id: notifCounter++,
+                title: "BARAKA · " + task.title,
+                body: task.notes || (dayLabel(dateKey) + " — " + task.time),
+                schedule: { at: schedDate },
+                sound: 'default'
+              });
+            }
+          }
+        }
+      }
+
+      // c. Missed block alerts
+      if (notifSettings.accountabilityAlerts){
+        for (const trans of blockTransitions){
+          const currentBlockTasks = dayTasks.filter(t => (t.prayerBlock || "fajr") === trans.current);
+          const unfinishedTasks = currentBlockTasks.filter(t => !t.done);
+
+          if (unfinishedTasks.length > 0){
+            let nextTimeStr = trans.next === "night" ? trans.defaultTime : pt[trans.next];
+            if (!nextTimeStr) continue;
+            const [nh, nm] = nextTimeStr.split(":").map(Number);
+            const alertDate = parseKey(dateKey);
+            alertDate.setHours(nh, nm, 0, 0);
+
+            if (alertDate > now){
+              const curBlockName = tr.blocks[trans.current]?.name || trans.current;
+              const msgBody = tr.missedBody
+                .replace("{block}", curBlockName)
+                .replace("{n}", unfinishedTasks.length);
+
+              notificationsToSchedule.push({
+                id: notifCounter++,
+                title: tr.missedTitle,
+                body: msgBody,
+                schedule: { at: alertDate },
+                sound: 'default'
+              });
+            }
+          }
+        }
+      }
+    }
+
+    if (this.isCapacitor()){
+      try {
+        const pending = await window.Capacitor.Plugins.LocalNotifications.getPending();
+        if (pending?.notifications?.length){
+          await window.Capacitor.Plugins.LocalNotifications.cancel({ notifications: pending.notifications });
+        }
+        if (notificationsToSchedule.length > 0){
+          await window.Capacitor.Plugins.LocalNotifications.schedule({
+            notifications: notificationsToSchedule.slice(0, 64)
+          });
+        }
+      } catch(e){
+        console.warn("Capacitor LocalNotifications schedule error:", e);
+      }
+    }
+  }
+};
+
+setInterval(() => {
+  if (!notifSettings.enabled || BarakaNotifications.isCapacitor()) return;
+  const now = new Date();
+  const curTimeStr = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+  const tk = todayKey();
+  const pt = getPrayerTimesForDate(tk);
+  const tr = t();
+
+  const transitions = [
+    { block: "fajr", nextTime: pt.duha },
+    { block: "duha", nextTime: pt.dhuhr },
+    { block: "dhuhr", nextTime: pt.asr },
+    { block: "asr", nextTime: pt.maghrib },
+    { block: "maghrib", nextTime: pt.isha },
+    { block: "isha", nextTime: "21:30" }
+  ];
+
+  if (notifSettings.accountabilityAlerts && now.getSeconds() < 30){
+    for (const trans of transitions){
+      if (curTimeStr === trans.nextTime){
+        const unfinished = state.tasks.filter(t => t.date === tk && (t.prayerBlock || "fajr") === trans.block && !t.done);
+        if (unfinished.length > 0){
+          const blockName = tr.blocks[trans.block]?.name || trans.block;
+          const body = tr.missedBody.replace("{block}", blockName).replace("{n}", unfinished.length);
+          BarakaNotifications.sendImmediate(tr.missedTitle, body);
+        }
+      }
+    }
+  }
+}, 30000);
+</script>
+
+<script>
+/* ---------- View Rendering & SVG Icons (No Emojis) ---------- */
+const app = document.getElementById("app");
+
+function bellIconSVG(){
+  return `<svg viewBox="0 0 24 24" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+  </svg>`;
+}
+
+function globeIconSVG(){
+  return `<svg class="lang-globe-icon" viewBox="0 0 24 24" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="10"></circle>
+    <line x1="2" y1="12" x2="22" y2="12"></line>
+    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+  </svg>`;
+}
+
+function plusIconSVG(){
+  return `<svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="12" y1="5" x2="12" y2="19"></line>
+    <line x1="5" y1="12" x2="19" y2="12"></line>
+  </svg>`;
+}
+
+function checkIconSVG(){
+  return `<svg viewBox="0 0 24 24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="20 6 9 17 4 12"></polyline>
+  </svg>`;
+}
+
+function chevronLeftSVG(){
+  return `<svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>`;
+}
+
+function chevronRightSVG(){
+  return `<svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>`;
+}
+
+function sparkIconSVG(){
+  return `<svg viewBox="0 0 24 24" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+  </svg>`;
+}
+
+function starIconSVG(){
+  return `<svg viewBox="0 0 24 24" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+  </svg>`;
+}
+
+function closeIconSVG(){
+  return `<svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
+}
+
+function editIconSVG(){
+  return `<svg viewBox="0 0 24 24" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+  </svg>`;
+}
+
+function trashIconSVG(){
+  return `<svg viewBox="0 0 24 24" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="3 6 5 6 21 6"></polyline>
+    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+  </svg>`;
+}
+
+function weekStripHTML(){
+  const tr = t();
+  const sel = parseKey(state.selectedDate);
+  const mondayOffset = (sel.getDay() + 6) % 7;
+  const monday = shiftKey(state.selectedDate, -mondayOffset);
+  let html = '<div class="week" role="tablist" aria-label="Week">';
+  for (let i = 0; i < 7; i++){
+    const key = shiftKey(monday, i);
+    const d = parseKey(key);
+    const count = state.tasks.filter(t => t.date === key).length;
+    const selCls = key === state.selectedDate ? " sel" : "";
+    const todayMark = key === todayKey() ? " •" : "";
+    html += '<button type="button" class="day' + selCls + '" data-date="' + key + '">'
+      + '<span class="wd">' + tr.weekdaysShort[d.getDay()] + todayMark + '</span>'
+      + '<span class="dn">' + d.getDate() + '</span>'
+      + '<span class="cnt">' + (count ? count : "—") + '</span>'
+      + '</button>';
+  }
+  return html + "</div>";
+}
+
+function progressHTML(dayTasks){
+  const tr = t();
+  const total = dayTasks.length;
+  const done = dayTasks.filter(t => t.done).length;
+  const pct = total ? Math.round(done / total * 100) : 0;
+  const C = 2 * Math.PI * 26; // r = 26
+  const off = C - (C * pct / 100);
+  return '<div class="progress">'
+    + '<div class="ringwrap">'
+    +   '<svg class="ring" width="64" height="64" viewBox="0 0 64 64">'
+    +     '<circle class="track" cx="32" cy="32" r="26" fill="none" stroke-width="6.5"></circle>'
+    +     '<circle class="bar" cx="32" cy="32" r="26" fill="none" stroke-width="6.5"'
+    +       ' stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '"'
+    +       ' stroke-dashoffset="' + off.toFixed(1) + '"></circle>'
+    +   '</svg>'
+    +   '<div class="pct">' + pct + '%</div>'
+    + '</div>'
+    + '<div><h2>' + done + " " + tr.doneOf + " " + total + "</h2>"
+    + '<div class="dim">' + (total === 0 ? tr.noTasksToday
+        : pct === 100 ? tr.allDoneEncouragement : tr.progressingEncouragement) + "</div></div>"
+    + "</div>";
+}
+
+function getCategoryDisplayLabel(catId){
+  const tr = t();
+  const match = tr.categories.find(c => c.id.toLowerCase() === (catId || "").toLowerCase());
+  return match ? match.label : catId;
+}
+
+function getPriorityDisplayLabel(pVal){
+  const tr = t();
+  const match = tr.priorities.find(p => p.value === pVal);
+  return match ? match.label : pVal;
+}
+
+function taskHTML(tObj, showDate, extraBtn){
+  const pm = priorityMeta(tObj.priority);
+  const prioLabel = getPriorityDisplayLabel(tObj.priority);
+  const tr = t();
+  let meta = '<span><span class="dot" style="background:' + pm.color + '"></span> ' + esc(prioLabel) + "</span>";
+  if (tObj.time) meta += "<span>" + esc(tObj.time) + "</span>";
+  if (showDate) meta += "<span>" + esc(dayLabel(tObj.date)) + "</span>";
+  if (tObj.category){
+    const deenClass = tObj.category.toLowerCase() === "deen" ? " chip-deen" : "";
+    meta += '<span class="chip' + deenClass + '">' + esc(getCategoryDisplayLabel(tObj.category)) + "</span>";
+  }
+  return '<div class="task' + (tObj.done ? " done" : "") + '">'
+    + '<button type="button" class="reminders-checkbox" data-act="toggle" data-id="' + tObj.id + '" aria-label="Toggle task">'
+    +   checkIconSVG()
+    + '</button>'
+    + '<div class="body" data-act="edit" data-id="' + tObj.id + '">'
+    +   '<div class="title">' + esc(tObj.title) + '</div>'
+    +   '<div class="meta">' + meta + "</div>"
+    +   (tObj.notes ? '<div class="notes">' + esc(tObj.notes) + "</div>" : "")
+    + "</div>"
+    + '<div class="acts">'
+    +   '<button type="button" data-act="edit" data-id="' + tObj.id + '" title="' + tr.btnEdit + '">' + editIconSVG() + '</button>'
+    +   '<button type="button" class="del" data-act="delete" data-id="' + tObj.id + '" title="' + tr.btnDelete + '">' + trashIconSVG() + '</button>'
+    +   (extraBtn || "")
+    + "</div></div>";
+}
+
+function blessingsHTML(dateKey){
+  const tr = t();
+  const allBlessings = loadBlessings();
+  const list = allBlessings[dateKey] || ["", "", ""];
+  return '<div class="blessings-card">'
+    + '<h4>' + starIconSVG() + ' ' + tr.blessingsTitle + '</h4>'
+    + '<p>' + tr.blessingsSub + '</p>'
+    + '<div class="blessing-row"><span class="blessing-num">١</span>'
+    +   '<input type="text" class="blessing-input" data-index="0" placeholder="' + esc(tr.blessingPlaceholder[0]) + '" value="' + esc(list[0] || "") + '"></div>'
+    + '<div class="blessing-row"><span class="blessing-num">٢</span>'
+    +   '<input type="text" class="blessing-input" data-index="1" placeholder="' + esc(tr.blessingPlaceholder[1]) + '" value="' + esc(list[1] || "") + '"></div>'
+    + '<div class="blessing-row"><span class="blessing-num">٣</span>'
+    +   '<input type="text" class="blessing-input" data-index="2" placeholder="' + esc(tr.blessingPlaceholder[2]) + '" value="' + esc(list[2] || "") + '"></div>'
+    + '<div class="blessing-saved-note">' + tr.blessingAutoSaved + ' ' + esc(dateKey) + '</div>'
+    + '</div>';
+}
+
+/* Native iOS Bottom Sheet for Notification Settings */
+function notifSettingsModalHTML(){
+  const tr = t();
+  return '<div class="modal-backdrop" id="notif-backdrop">'
+    + '<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="notif-modal-heading">'
+    + '  <div class="sheet-handle"></div>'
+    + '  <div class="modal-header">'
+    + '    <h3 class="modal-title" id="notif-modal-heading">' + bellIconSVG() + ' ' + tr.notifModalTitle + '</h3>'
+    + '    <button type="button" class="modal-close-btn" id="close-notif-modal" aria-label="Close">' + closeIconSVG() + '</button>'
+    + '  </div>'
+    
+    // Master Toggle
+    + '  <div class="setting-row">'
+    + '    <div class="setting-info">'
+    + '      <div class="setting-label"><strong>' + tr.notifMaster + '</strong></div>'
+    + '      <div class="setting-sub">' + tr.notifMasterSub + '</div>'
+    + '    </div>'
+    + '    <label class="switch">'
+    + '      <input type="checkbox" id="n-master"' + (notifSettings.enabled ? ' checked' : '') + '>'
+    + '      <span class="switch-slider"></span>'
+    + '    </label>'
+    + '  </div>'
+
+    // Toggle 1: Prayer alerts
+    + '  <div class="setting-row">'
+    + '    <div class="setting-info">'
+    + '      <div class="setting-label">' + tr.notifPrayers + '</div>'
+    + '      <div class="setting-sub">' + tr.notifPrayersSub + '</div>'
+    + '    </div>'
+    + '    <label class="switch">'
+    + '      <input type="checkbox" id="n-prayers"' + (notifSettings.prayerAlerts ? ' checked' : '') + (!notifSettings.enabled ? ' disabled' : '') + '>'
+    + '      <span class="switch-slider"></span>'
+    + '    </label>'
+    + '  </div>'
+
+    // Toggle 2: Timed tasks alerts
+    + '  <div class="setting-row">'
+    + '    <div class="setting-info">'
+    + '      <div class="setting-label">' + tr.notifTasks + '</div>'
+    + '      <div class="setting-sub">' + tr.notifTasksSub + '</div>'
+    + '    </div>'
+    + '    <label class="switch">'
+    + '      <input type="checkbox" id="n-tasks"' + (notifSettings.timedTaskAlerts ? ' checked' : '') + (!notifSettings.enabled ? ' disabled' : '') + '>'
+    + '      <span class="switch-slider"></span>'
+    + '    </label>'
+    + '  </div>'
+
+    // Toggle 3: Accountability missed block alerts
+    + '  <div class="setting-row">'
+    + '    <div class="setting-info">'
+    + '      <div class="setting-label"><strong>' + tr.notifAccountability + '</strong></div>'
+    + '      <div class="setting-sub">' + tr.notifAccountabilitySub + '</div>'
+    + '    </div>'
+    + '    <label class="switch">'
+    + '      <input type="checkbox" id="n-accountability"' + (notifSettings.accountabilityAlerts ? ' checked' : '') + (!notifSettings.enabled ? ' disabled' : '') + '>'
+    + '      <span class="switch-slider"></span>'
+    + '    </label>'
+    + '  </div>'
+
+    // Timing selector (segmented pill)
+    + '  <div class="setting-row">'
+    + '    <div class="setting-info">'
+    + '      <div class="setting-label">' + tr.notifTiming + '</div>'
+    + '    </div>'
+    + '    <div class="timing-segmented">'
+    + '      <button type="button" class="timing-pill' + (notifSettings.offsetMinutes === 0 ? ' active' : '') + '" data-offset="0">' + tr.notifExact + '</button>'
+    + '      <button type="button" class="timing-pill' + (notifSettings.offsetMinutes === 10 ? ' active' : '') + '" data-offset="10">' + tr.notif10m + '</button>'
+    + '    </div>'
+    + '  </div>'
+
+    // Test button
+    + '  <div style="margin-top:16px">'
+    + '    <button type="button" class="primary" id="send-test-notif">' + sparkIconSVG() + ' ' + tr.notifTestBtn + '</button>'
+    + '  </div>'
+
+    + '</div></div>';
+}
+
+/* Native iOS Bottom Sheet for Add / Edit Task */
+function formHTML(){
+  const tr = t();
+  const editing = state.editingId != null
+    ? state.tasks.find(t => t.id === state.editingId) : null;
+  const presetBlock = state.formPresetBlock || "fajr";
+  const f = editing || {
+    title: "",
+    notes: "",
+    date: state.selectedDate,
+    time: "",
+    prayerBlock: presetBlock,
+    priority: "medium",
+    category: "Deen"
+  };
+
+  const pt = getPrayerTimesForDate(f.date || state.selectedDate);
+  const blockKeys = ["fajr", "duha", "dhuhr", "asr", "maghrib", "isha"];
+  const blockOpts = blockKeys.map(k => {
+    const bInfo = tr.blocks[k];
+    const bTime = pt[k];
+    return '<option value="' + k + '"' + (f.prayerBlock === k ? " selected" : "") + ">"
+      + bInfo.name + " (" + bTime + ") — " + bInfo.subtitle + "</option>";
+  }).join("");
+
+  const prioOpts = tr.priorities.map(p =>
+    '<option value="' + p.value + '"' + (f.priority === p.value ? " selected" : "")
+    + ">" + p.label + "</option>").join("");
+
+  const catOpts = '<option value="">' + tr.noCategory + '</option>' + tr.categories.map(c =>
+    '<option value="' + c.id + '"' + (f.category === c.id ? " selected" : "")
+    + ">" + c.label + "</option>").join("");
+
+  return '<div class="modal-backdrop" id="task-modal-backdrop">'
+    + '<div class="modal-card" role="dialog" aria-modal="true">'
+    + '  <div class="sheet-handle"></div>'
+    + '  <div class="modal-header">'
+    + '    <h3 class="modal-title">' + (editing ? editIconSVG() + ' ' + tr.editTask : plusIconSVG() + ' ' + tr.addTaskModalTitle) + '</h3>'
+    + '    <button type="button" class="modal-close-btn" id="f-cancel" aria-label="Cancel">' + closeIconSVG() + '</button>'
+    + '  </div>'
+    + '<form id="task-form">'
+    + '<div class="field"><label for="f-title">' + tr.fieldWhat + '</label>'
+    + '<input id="f-title" type="text" placeholder="' + esc(tr.fieldWhatPlaceholder) + '" value="'
+    + esc(f.title) + '"><div class="err" id="f-error" hidden>' + tr.fieldWhatError + '</div></div>'
+    + '<div class="field"><label for="f-block">' + tr.fieldBlock + '</label>'
+    + '<select id="f-block">' + blockOpts + '</select></div>'
+    + '<div class="grid2">'
+    + '<div class="field"><label for="f-date">' + tr.fieldDate + '</label>'
+    + '<input id="f-date" type="date" required value="' + esc(f.date) + '"></div>'
+    + '<div class="field"><label for="f-time">' + tr.fieldTime + '</label>'
+    + '<input id="f-time" type="time" value="' + esc(f.time) + '"></div>'
+    + "</div>"
+    + '<div class="grid2">'
+    + '<div class="field"><label for="f-priority">' + tr.fieldPriority + '</label>'
+    + '<select id="f-priority">' + prioOpts + "</select></div>"
+    + '<div class="field"><label for="f-category">' + tr.fieldCategory + '</label>'
+    + '<select id="f-category">' + catOpts + "</select></div>"
+    + "</div>"
+    + '<div class="field"><label for="f-notes">' + tr.fieldNotes + '</label>'
+    + '<textarea id="f-notes" placeholder="' + esc(tr.fieldNotesPlaceholder) + '">'
+    + esc(f.notes) + "</textarea></div>"
+    + '<div class="rowbtns">'
+    + '  <button type="submit" class="primary">' + (editing ? tr.btnSave : tr.btnAdd) + '</button>'
+    + '</div>'
+    + "</form></div></div>";
+}
+
+function render(){
+  const tr = t();
+  const tk = todayKey();
+  const isViewingToday = state.selectedDate === tk;
+  const activeBlockId = isViewingToday ? getActivePrayerBlockId(state.selectedDate) : null;
+  const prayerTimes = getPrayerTimesForDate(state.selectedDate);
+
+  ensurePrayerTimesLoadedForDate(state.selectedDate);
+
+  const dayTasks = sortTasks(state.tasks.filter(t => t.date === state.selectedDate));
+  const overdue = sortTasks(state.tasks.filter(t => t.date < tk && !t.done));
+
+  const isAr = currentLang === "ar";
+
+  let html = '<header class="sticky-header">'
+    + '<div class="brand-header">'
+    + '  <div class="brand-left">'
+    + '    <img src="baraka-icon.png" alt="BARAKA" class="brand-icon">'
+    + '    <div class="brand-text">'
+    + '      <h1>' + tr.appTitle + '</h1>'
+    + '      <div class="subtitle">' + tr.appSubtitle + '</div>'
+    + '    </div>'
+    + '  </div>'
+    + '  <div class="header-controls">'
+    + '    <button type="button" class="bell-btn" id="open-notif-modal" title="' + tr.notifModalTitle + '" aria-label="' + tr.notifModalTitle + '">'
+    +        bellIconSVG()
+    +        (notifSettings.enabled ? '<span class="bell-dot"></span>' : '')
+    + '    </button>'
+    + '    <div class="lang-segmented' + (isAr ? ' is-ar' : '') + '" role="group" aria-label="Language selection" dir="ltr">'
+    +        globeIconSVG()
+    + '      <div class="lang-track ' + (isAr ? 'pos-ar' : 'pos-en') + '" dir="ltr">'
+    + '        <span class="lang-slider" aria-hidden="true"></span>'
+    + '        <button type="button" class="lang-segment lang-en' + (!isAr ? ' active' : '') + '" data-set-lang="en">EN</button>'
+    + '        <button type="button" class="lang-segment lang-ar' + (isAr ? ' active' : '') + '" data-set-lang="ar"><span>عربي</span></button>'
+    + '      </div>'
+    + '    </div>'
+    + '  </div>'
+    + '</div>'
+    + '</header>'
+    + '<div class="subheading-row dim">'
+    + '  <span>' + tr.cityLabel + '</span>'
+    + '  <span>' + dayLabel(state.selectedDate) + (isViewingToday ? " — " + tr.today : "") + '</span>'
+    + '</div>'
+    + weekStripHTML()
+    + '<div class="daynav">'
+    + '  <div class="nav-group">'
+    + '    <button type="button" id="prev-day">' + (isAr ? chevronRightSVG() : chevronLeftSVG()) + ' ' + tr.prev + '</button>'
+    + '    <button type="button" id="go-today">' + tr.today + '</button>'
+    + '    <button type="button" id="next-day">' + tr.next + ' ' + (isAr ? chevronLeftSVG() : chevronRightSVG()) + '</button>'
+    + '  </div>'
+    + '  <button type="button" class="routine-btn" id="load-routine">'
+    +      sparkIconSVG() + ' ' + tr.loadRoutine
+    + '  </button>'
+    + '</div>'
+    + progressHTML(dayTasks);
+
+  html += '<div class="section-head">'
+    + '<h2>' + tr.prayerBlocksTitle + '</h2>'
+    + '</div>'
+    + '<div class="filters">'
+    + [
+        { key: "all", label: tr.filterAll },
+        { key: "active", label: tr.filterActive },
+        { key: "done", label: tr.filterDone }
+      ].map(f =>
+        '<button type="button" data-filter="' + f.key + '"'
+        + (state.filter === f.key ? ' class="sel"' : "") + ">"
+        + f.label + "</button>").join("")
+    + "</div>";
+
+  // 6 Prayer Blocks list in chronological order
+  const blockKeys = ["fajr", "duha", "dhuhr", "asr", "maghrib", "isha"];
+  html += '<div class="blocks-list">';
+  for (const bKey of blockKeys){
+    const bInfo = tr.blocks[bKey];
+    const bTime = prayerTimes[bKey];
+    const blockTasksAll = dayTasks.filter(t => (t.prayerBlock || "fajr") === bKey);
+    const blockTotal = blockTasksAll.length;
+    const blockDone = blockTasksAll.filter(t => t.done).length;
+
+    const visibleTasks = blockTasksAll.filter(t =>
+      state.filter === "all" ? true : state.filter === "done" ? t.done : !t.done
+    );
+
+    const isActive = activeBlockId === bKey;
+    const badgeClass = (blockTotal > 0 && blockDone === blockTotal) ? "p-badge completed" : "p-badge";
+
+    html += '<section class="prayer-block' + (isActive ? " is-active" : "") + '" id="block-' + bKey + '">'
+      + '<div class="p-header">'
+      + '  <div>'
+      + '    <div class="p-title-row">'
+      + '      <span class="p-name">' + bInfo.name + '</span>'
+      + '      <span class="p-time">' + bTime + '</span>'
+      +        (isActive ? '<span class="p-active-badge">' + tr.activeBlockBadge + '</span>' : "")
+      + '    </div>'
+      + '    <div class="p-subtitle">' + bInfo.subtitle + '</div>'
+      + '  </div>'
+      + '  <div class="p-actions">'
+      + '    <span class="' + badgeClass + '">' + blockDone + '/' + blockTotal + '</span>'
+      + '    <button type="button" class="p-add-btn" data-add-block="' + bKey + '" title="' + tr.btnAdd + '">' + plusIconSVG() + '</button>'
+      + '  </div>'
+      + '</div>';
+
+    if (visibleTasks.length > 0){
+      html += '<div class="tasks-container">' + visibleTasks.map(t => taskHTML(t, false)).join("") + '</div>';
+    } else {
+      const msg = blockTotal === 0 ? tr.noTasksBlock : tr.noTasksFilter;
+      html += '<div class="block-empty">' + msg + '</div>';
+    }
+
+    if (bKey === "isha"){
+      html += blessingsHTML(state.selectedDate);
+    }
+
+    html += '</section>';
+  }
+  html += '</div>';
+
+  // Overdue Section
+  if (overdue.length > 0){
+    html += '<div class="card overdue">'
+      + '<div class="section-head" style="margin:0 0 10px"><h2>' + tr.overdueTitle + ' (' + overdue.length + ")</h2></div>"
+      + '<div class="tasks-container">'
+      + overdue.map(t => taskHTML(t, true,
+          '<button type="button" data-act="today" data-id="' + t.id + '">' + tr.moveToToday + '</button>')
+        ).join("")
+      + "</div></div>";
+  }
+
+  // Floating Thumb-Friendly '+' Button
+  html += '<button type="button" class="fab-add" id="open-form" aria-label="' + tr.addTaskMain + '" title="' + tr.addTaskMain + '">'
+    + plusIconSVG()
+    + '</button>';
+
+  // Bottom Sheet Form
+  if (state.formOpen){
+    html += formHTML();
+  }
+
+  // Bottom Sheet Notification Settings
+  if (state.notifModalOpen){
+    html += notifSettingsModalHTML();
+  }
+
+  app.innerHTML = html;
+  bindEvents();
+}
+</script>
+
+<script>
+/* ---------- Event Handling ---------- */
+function bindEvents(){
+  // Notification Modal open/close
+  const openNotifBtn = document.getElementById("open-notif-modal");
+  if (openNotifBtn){
+    openNotifBtn.addEventListener("click", () => {
+      state.notifModalOpen = true;
+      render();
+    });
+  }
+
+  const closeNotifBtn = document.getElementById("close-notif-modal");
+  if (closeNotifBtn){
+    closeNotifBtn.addEventListener("click", () => {
+      state.notifModalOpen = false;
+      render();
+    });
+  }
+
+  const notifBackdrop = document.getElementById("notif-backdrop");
+  if (notifBackdrop){
+    notifBackdrop.addEventListener("click", (e) => {
+      if (e.target === notifBackdrop){
+        state.notifModalOpen = false;
+        render();
+      }
+    });
+  }
+
+  // Notification Toggles
+  const nMaster = document.getElementById("n-master");
+  const nPrayers = document.getElementById("n-prayers");
+  const nTasks = document.getElementById("n-tasks");
+  const nAccountability = document.getElementById("n-accountability");
+
+  if (nMaster){
+    nMaster.addEventListener("change", async (e) => {
+      notifSettings.enabled = e.target.checked;
+      if (notifSettings.enabled){
+        await BarakaNotifications.requestPermission();
+      }
+      saveNotifSettings(notifSettings);
+      BarakaNotifications.resync();
+      render();
+    });
+  }
+  if (nPrayers){
+    nPrayers.addEventListener("change", (e) => {
+      notifSettings.prayerAlerts = e.target.checked;
+      saveNotifSettings(notifSettings);
+      BarakaNotifications.resync();
+    });
+  }
+  if (nTasks){
+    nTasks.addEventListener("change", (e) => {
+      notifSettings.timedTaskAlerts = e.target.checked;
+      saveNotifSettings(notifSettings);
+      BarakaNotifications.resync();
+    });
+  }
+  if (nAccountability){
+    nAccountability.addEventListener("change", (e) => {
+      notifSettings.accountabilityAlerts = e.target.checked;
+      saveNotifSettings(notifSettings);
+      BarakaNotifications.resync();
+    });
+  }
+
+  // Timing Pills
+  app.querySelectorAll(".timing-pill").forEach(pill => {
+    pill.addEventListener("click", () => {
+      notifSettings.offsetMinutes = parseInt(pill.dataset.offset, 10);
+      saveNotifSettings(notifSettings);
+      BarakaNotifications.resync();
+      render();
+    });
+  });
+
+  // Test Notification Button
+  const testNotifBtn = document.getElementById("send-test-notif");
+  if (testNotifBtn){
+    testNotifBtn.addEventListener("click", async () => {
+      await BarakaNotifications.requestPermission();
+      const tr = t();
+      if (!notifSettings.enabled){
+        notifSettings.enabled = true;
+        saveNotifSettings(notifSettings);
+      }
+      const testTitle = currentLang === "ar" ? "BARAKA · إشعار تجريبي" : "BARAKA · Test Notification";
+      const testBody = currentLang === "ar"
+        ? "نظام الإشعارات شغال بنجاح! ستصلك تنبيهات الصلوات والمهام في وقتها."
+        : "Notification system is active! You will receive prayer & task alerts on time.";
+      BarakaNotifications.sendImmediate(testTitle, testBody);
+      showToast(tr.notifTestSent);
+      render();
+    });
+  }
+
+  // Segmented Language switch with sliding animation
+  app.querySelectorAll("[data-set-lang]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const targetLang = btn.dataset.setLang;
+      if (targetLang !== currentLang){
+        applyLanguage(targetLang);
+        BarakaNotifications.resync();
+        render();
+      }
+    });
+  });
+
+  // Week navigation
+  app.querySelectorAll(".week button.day").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.selectedDate = btn.dataset.date;
+      state.editingId = null;
+      render();
+    });
+  });
+
+  const prev = document.getElementById("prev-day");
+  const next = document.getElementById("next-day");
+  const goToday = document.getElementById("go-today");
+  if (prev) prev.addEventListener("click", () => {
+    state.selectedDate = shiftKey(state.selectedDate, -1); render();
+  });
+  if (next) next.addEventListener("click", () => {
+    state.selectedDate = shiftKey(state.selectedDate, 1); render();
+  });
+  if (goToday) goToday.addEventListener("click", () => {
+    state.selectedDate = todayKey(); render();
+  });
+
+  // Load routine button
+  const routineBtn = document.getElementById("load-routine");
+  if (routineBtn) {
+    routineBtn.addEventListener("click", () => {
+      loadDailyRoutine(state.selectedDate);
+    });
+  }
+
+  // Open FAB Form
+  const openForm = document.getElementById("open-form");
+  if (openForm) openForm.addEventListener("click", () => {
+    state.formOpen = true;
+    state.editingId = null;
+    state.formPresetBlock = "fajr";
+    render();
+    const title = document.getElementById("f-title");
+    if (title) setTimeout(() => title.focus(), 150);
+  });
+
+  // Quick '+' button on individual prayer block header
+  app.querySelectorAll("[data-add-block]").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      state.formOpen = true;
+      state.editingId = null;
+      state.formPresetBlock = btn.dataset.addBlock;
+      render();
+      const title = document.getElementById("f-title");
+      if (title) setTimeout(() => title.focus(), 150);
+    });
+  });
+
+  // Filters
+  app.querySelectorAll("[data-filter]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.filter = btn.dataset.filter;
+      render();
+    });
+  });
+
+  // Task actions: toggle, edit, delete, today
+  app.querySelectorAll("[data-act]").forEach(el => {
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const id = Number(el.dataset.id);
+      if (el.dataset.act === "toggle") toggleTask(id);
+      else if (el.dataset.act === "delete") deleteTask(id);
+      else if (el.dataset.act === "today") moveToToday(id);
+      else if (el.dataset.act === "edit"){
+        state.editingId = id;
+        state.formOpen = true;
+        render();
+        const title = document.getElementById("f-title");
+        if (title) setTimeout(() => title.focus(), 150);
+      }
+    });
+  });
+
+  // Task modal backdrop click to cancel
+  const taskModalBackdrop = document.getElementById("task-modal-backdrop");
+  if (taskModalBackdrop){
+    taskModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === taskModalBackdrop){
+        state.editingId = null;
+        state.formOpen = false;
+        state.formPresetBlock = null;
+        render();
+      }
+    });
+  }
+
+  const cancelFormBtn = document.getElementById("f-cancel");
+  if (cancelFormBtn){
+    cancelFormBtn.addEventListener("click", () => {
+      state.editingId = null;
+      state.formOpen = false;
+      state.formPresetBlock = null;
+      render();
+    });
+  }
+
+  // Form submission
+  const form = document.getElementById("task-form");
+  if (form){
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const data = {
+        title: document.getElementById("f-title").value,
+        prayerBlock: document.getElementById("f-block").value || "fajr",
+        date: document.getElementById("f-date").value || state.selectedDate,
+        time: document.getElementById("f-time").value,
+        priority: document.getElementById("f-priority").value,
+        category: document.getElementById("f-category").value,
+        notes: document.getElementById("f-notes").value
+      };
+      if (!data.title.trim()){
+        document.getElementById("f-error").hidden = false;
+        document.getElementById("f-title").focus();
+        return;
+      }
+      if (state.editingId != null) updateTask(state.editingId, data);
+      else addTask(data);
+
+      state.selectedDate = data.date;
+      state.editingId = null;
+      state.formOpen = false;
+      state.formPresetBlock = null;
+      render();
+    });
+  }
+
+  // Blessings Inputs
+  app.querySelectorAll(".blessing-input").forEach(input => {
+    input.addEventListener("input", () => {
+      const allBlessings = loadBlessings();
+      const current = allBlessings[state.selectedDate] || ["", "", ""];
+      const idx = Number(input.dataset.index);
+      current[idx] = input.value;
+      saveBlessings(state.selectedDate, current);
+    });
+  });
+}
+
+/* ---------- App Initialization & Splash Dismissal ---------- */
+render();
+BarakaNotifications.resync();
+
+(function initSplashChoreography(){
+  const splash = document.getElementById("splashScreen");
+  if (!splash) return;
+  
+  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const exitDelay = prefersReduced ? 400 : 3600;
+  const removeDelay = prefersReduced ? 700 : 4100;
+
+  setTimeout(() => {
+    splash.classList.add("splash-exit");
+    setTimeout(() => {
+      if (splash && splash.parentNode) {
+        splash.parentNode.removeChild(splash);
+      }
+    }, removeDelay - exitDelay);
+  }, exitDelay);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "appId": "com.azeddine.baraka",
+  "appName": "BARAKA",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "sound": "default"
+    }
+  }
+}
