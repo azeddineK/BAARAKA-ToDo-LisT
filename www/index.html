@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
 <title>BARAKA — ToDo LisT</title>
 <link rel="icon" type="image/png" href="baraka-icon.png">
-<link rel="apple-touch-icon" href="baraka-icon.png">
+<link rel="apple-touch-icon" href="baraka-appicon-1024.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BARAKA">
+<link rel="manifest" href="manifest.json">
 <!--
   BARAKA — ToDo LisT (Ouazzane, Morocco — GMT)
   Apple HIG Native iOS UI/UX Edition
@@ -2228,6 +2232,17 @@ BarakaNotifications.resync();
     }, removeDelay - exitDelay);
   }, exitDelay);
 })();
+
+// PWA Service Worker Registration
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').then((reg) => {
+      console.log('BARAKA Service Worker registered with scope:', reg.scope);
+    }).catch((err) => {
+      console.warn('BARAKA Service Worker registration failed:', err);
+    });
+  });
+}
 </script>
 </body>
 </html>
